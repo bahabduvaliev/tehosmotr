@@ -3,6 +3,10 @@ name = "tehosmotr"
 main = "server/worker.ts"
 compatibility_date = "2026-10-01"
 
+# Переменные (номер чата Telegram и др.) задаются в панели Cloudflare.
+# Без этой строки каждый новый деплой из GitHub стирал бы их.
+keep_vars = true
+
 [assets]
 directory = "./dist"
 binding = "ASSETS"
