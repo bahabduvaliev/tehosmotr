@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { normalizePlace } from '../server/place';
-import { leadMessage } from '../server/lead';
+import { leadMessage, journeyLines } from '../server/lead';
 import { normalizePhone } from '../server/shared';
 
 const PAGES = {
@@ -129,6 +129,9 @@ test('форма звонка: сама не открывается, прове�
   expect(sent.service).toBe('gas_test');
   expect(sent.gclid).toBe('TESTCLICK');
   expect(sent.utm_term).toBe('опрессовка');
+  expect(sent.journey).toBe('/opressovka-gbo/');
+  expect(sent.visits).toBe(1);
+  expect(sent.first_src).toBe('google');
   expect((await events(page)).filter((e: string) => e === 'generate_lead')).toHaveLength(1);
 });
 
@@ -300,6 +303,10 @@ test.describe('серверные функции', () => {
     expect(msg).toContain('google / cpc');
     expect(msg).toContain('&lt;b&gt;x&lt;/b&gt;');
     expect(msg).toContain('09.11.2026 11:42 (Ташкент)');
+    const now = Date.parse('2026-11-09T06:42:00Z');
+    expect(journeyLines({ journey: '/ > /tehosmotr/ > /kontakty/', session_sec: 240, visits: 3, first_ts: now - 2 * 86400_000, first_src: 'google' }, now))
+      .toEqual(['Путь: главная → техосмотр → контакты · 4 мин на сайте', 'Визит: 3-й, впервые 2 дн. назад (пришёл из: google)']);
+    expect(journeyLines({ journey: '/uz/ > <script>', visits: 1 }, now)).toEqual(['Путь: главная UZ', 'Визит: первый']);
     const place = normalizePlace({
       id: 'ChIJtest', rating: 4.8, userRatingCount: 120, googleMapsUri: 'https://maps.google.com/?cid=1',
       regularOpeningHours: { periods: [{ open: { day: 1, hour: 9, minute: 0 }, close: { day: 1, hour: 19, minute: 0 } }] },

@@ -3,6 +3,30 @@ import { clean, esc, json, leadId, looksLikeBot, normalizePhone, prettyPhone, ra
 const SERVICES: Record<string, string> = { inspection: 'Техосмотр', gas_test: 'Опрессовка ГБО и СПГ', insurance: 'Страховка', other: 'Другое' };
 const THANKS: Record<string, string> = { ru: '/spasibo/', uz: '/uz/rahmat/' };
 
+const PAGE_NAMES: Record<string, string> = {
+  '/': 'главная', '/tehosmotr/': 'техосмотр', '/opressovka-gbo/': 'опрессовка', '/kontakty/': 'контакты', '/privacy/': 'политика',
+  '/uz/': 'главная UZ', '/uz/texnik-korik/': 'техосмотр UZ', '/uz/gbo-opressovka/': 'опрессовка UZ', '/uz/kontaktlar/': 'контакты UZ',
+};
+const ago = (sec: number) => (sec < 90 ? `${Math.max(1, sec)} сек` : sec < 5400 ? `${Math.round(sec / 60)} мин` : sec < 172800 ? `${Math.round(sec / 3600)} ч` : `${Math.round(sec / 86400)} дн.`);
+
+/** Строки о пути посетителя: страницы за этот визит, время на сайте, какой по счёту визит. */
+export function journeyLines(d: Record<string, unknown>, now = Date.now()): string[] {
+  const lines: string[] = [];
+  const pages = clean(d.journey, 400).split(' > ').map((p) => p.trim()).filter((p) => /^\/[\w\-/]*$/.test(p)).slice(-8);
+  const sec = Math.min(Number(d.session_sec) || 0, 86400);
+  if (pages.length) lines.push(`Путь: ${pages.map((p) => PAGE_NAMES[p] ?? p).join(' → ')}${sec ? ` · ${ago(sec)} на сайте` : ''}`);
+  const visits = Math.floor(Number(d.visits) || 0);
+  const firstTs = Number(d.first_ts) || 0;
+  const firstSrc = clean(d.first_src, 60).replace(/[^\w.\-]/g, '');
+  if (visits > 1) {
+    const since = firstTs && firstTs < now ? `, впервые ${ago(Math.round((now - firstTs) / 1000))} назад` : '';
+    lines.push(`Визит: ${visits}-й${since}${firstSrc ? ` (пришёл из: ${firstSrc === 'direct' ? 'прямой заход' : firstSrc})` : ''}`);
+  } else if (visits === 1) {
+    lines.push('Визит: первый');
+  }
+  return lines;
+}
+
 export function leadMessage(d: Record<string, unknown>, phone: string, id: string, now = new Date()) {
   const service = SERVICES[clean(d.service, 20)] ?? SERVICES.other;
   const lang = clean(d.lang, 2) === 'uz' ? 'UZ' : 'RU';
@@ -17,6 +41,7 @@ export function leadMessage(d: Record<string, unknown>, phone: string, id: strin
   if (click) lines.push(`gclid: <code>${esc(click)}</code>`);
   const ref = clean(d.referrer, 200);
   if (ref && !source) lines.push(`Откуда: ${esc(ref)}`);
+  lines.push(...journeyLines(d, now.getTime()).map(esc));
   lines.push(`${tashkentTime(now)} (Ташкент)`);
   return lines.join('\n');
 }

@@ -58,6 +58,48 @@ function getAttribution(): Record<string, string> {
   return {};
 }
 
+/* ---------- Путь посетителя: какие страницы смотрел, какой это визит, откуда пришёл впервые ---------- */
+// Хранится только в браузере посетителя и уходит в Telegram вместе с заявкой. Никаких личных данных.
+function store(kind: 'local' | 'session') {
+  try { return kind === 'local' ? window.localStorage : window.sessionStorage; } catch { return null; }
+}
+function readJson<T>(s: Storage | null, key: string, fallback: T): T {
+  try { const v = s?.getItem(key); return v ? (JSON.parse(v) as T) : fallback; } catch { return fallback; }
+}
+function writeJson(s: Storage | null, key: string, value: unknown) {
+  try { s?.setItem(key, JSON.stringify(value)); } catch { /* память переполнена или запрещена */ }
+}
+function trackJourney() {
+  const ss = store('session'), ls = store('local');
+  const now = Date.now();
+  if (!readJson<number>(ss, '_ac_start', 0)) {
+    writeJson(ss, '_ac_start', now);
+    writeJson(ls, '_ac_visits', readJson<number>(ls, '_ac_visits', 0) + 1);
+  }
+  if (!readJson<unknown>(ls, '_ac_first', null)) {
+    const utm = new URLSearchParams(location.search).get('utm_source');
+    let ref = '';
+    try { ref = document.referrer ? new URL(document.referrer).hostname : ''; } catch { ref = ''; }
+    if (ref === location.hostname) ref = '';
+    writeJson(ls, '_ac_first', { ts: now, src: (utm || ref || 'direct').slice(0, 60), page: location.pathname });
+  }
+  const path = readJson<string[]>(ss, '_ac_path', []);
+  if (path[path.length - 1] !== location.pathname) path.push(location.pathname);
+  writeJson(ss, '_ac_path', path.slice(-12));
+}
+function getJourney() {
+  const ss = store('session'), ls = store('local');
+  const first = readJson<{ ts?: number; src?: string } | null>(ls, '_ac_first', null);
+  const start = readJson<number>(ss, '_ac_start', 0);
+  return {
+    journey: readJson<string[]>(ss, '_ac_path', []).join(' > '),
+    visits: readJson<number>(ls, '_ac_visits', 0),
+    first_ts: first?.ts ?? 0,
+    first_src: first?.src ?? '',
+    session_sec: start ? Math.round((Date.now() - start) / 1000) : 0,
+  };
+}
+
 /* ---------- Аналитика ---------- */
 let acted = false; // посетитель уже позвонил, написал или отправил форму
 function track(name: string, params: Record<string, unknown> = {}) {
@@ -236,7 +278,7 @@ function setupLeadForm(form: HTMLFormElement) {
         body: JSON.stringify({
           phone, service, lang: cfg.lang, page: location.pathname,
           ts_start: Number(started.value), company: fd.get('company') ?? '',
-          referrer: document.referrer.slice(0, 300), ...getAttribution(),
+          referrer: document.referrer.slice(0, 300), ...getAttribution(), ...getJourney(),
         }),
       });
       ok = res.ok && (await res.json()).ok === true;
@@ -413,6 +455,7 @@ function setupLazyFrames() {
 }
 
 captureAttribution();
+trackJourney();
 setupLazyFrames();
 renderStatus();
 setInterval(renderStatus, 60_000);
