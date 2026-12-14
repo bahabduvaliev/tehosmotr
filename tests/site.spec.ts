@@ -88,7 +88,7 @@ test('счётчики Google и Яндекса стоят на каждой с�
   }
 });
 
-test('кнопка Telegram: окно с услугой, временем и телефоном → @autocheck_lab с готовым текстом', async ({ browser }) => {
+test('кнопка Telegram: окно с услугой, временем и телефоном → @autochecklab с готовым текстом', async ({ browser }) => {
   const ctx = await browser.newContext(mobile);
   const page = await ctx.newPage();
   let sent: any = null;
@@ -97,7 +97,7 @@ test('кнопка Telegram: окно с услугой, временем и т�
   await page.goto('/ru/opressovka-gbo/');
   await page.evaluate(() => window.scrollTo(0, 700));
   const btn = page.locator('[data-bar] a[data-tg]');
-  await expect(btn).toHaveAttribute('href', 'https://t.me/autocheck_lab');
+  await expect(btn).toHaveAttribute('href', 'https://t.me/autochecklab');
   await btn.click();
   const dlg = page.locator('#tgdlg');
   await expect(dlg).toBeVisible();
@@ -111,7 +111,7 @@ test('кнопка Telegram: окно с услугой, временем и т�
   const opened: string[] = await page.evaluate(() => (window as any).__opened);
   expect(opened).toHaveLength(1);
   const url = new URL(opened[0]!);
-  expect(url.origin + url.pathname).toBe('https://t.me/autocheck_lab');
+  expect(url.origin + url.pathname).toBe('https://t.me/autochecklab');
   const text = url.searchParams.get('text')!;
   expect(text).toContain('Опрессовка');
   expect(text).toContain('Завтра');

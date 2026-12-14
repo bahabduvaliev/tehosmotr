@@ -12,8 +12,8 @@ export const business = {
   phoneDisplay: '+998 95 055 65 55',
   phonePlate: { region: '95', number: '055 65 55' },
 
-  telegramPublic: 'https://t.me/autocheck_lab', // общий Telegram для клиентов
-  telegramUser: 'autocheck_lab',
+  telegramPublic: 'https://t.me/autochecklab', // общий Telegram для клиентов
+  telegramUser: 'autochecklab',
   telegramInsurance: 'https://t.me/Botirkhon', // страховка оформляется здесь
   instagram: 'https://www.instagram.com/autocheck.lab/',
   facebook: 'https://www.facebook.com/profile.php?id=100090958953589',

@@ -5,7 +5,7 @@ const WHEN: Record<string, string> = { asap: '⏱️ Как можно скор�
 const CHANNEL: Record<string, string> = {
   callback: '📲 Обратный звонок (всплывающая форма)',
   form: '📝 Форма на странице',
-  telegram: '✈️ Пишет в Telegram @autocheck_lab',
+  telegram: '✈️ Пишет в Telegram @autochecklab',
 };
 const THANKS: Record<string, string> = { ru: '/ru/spasibo/', uz: '/rahmat/' };
 const LINE = '━━━━━━━━━━━━━━';
