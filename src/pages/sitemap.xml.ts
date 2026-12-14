@@ -11,7 +11,7 @@ export const GET: APIRoute = () => {
     <lastmod>${now}</lastmod>
     <xhtml:link rel="alternate" hreflang="ru-UZ" href="${business.domain}${routes[key].ru}"/>
     <xhtml:link rel="alternate" hreflang="uz-UZ" href="${business.domain}${routes[key].uz}"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="${business.domain}${routes[key].ru}"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="${business.domain}${routes[key].uz}"/>
   </url>`,
     ),
   );

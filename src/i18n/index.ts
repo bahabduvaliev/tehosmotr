@@ -9,13 +9,14 @@ export const t = (lang: Lang) => dict[lang];
 
 /** Адреса страниц в обеих языковых версиях. */
 export const routes: Record<PageKey, Record<Lang, string>> = {
-  home: { ru: '/', uz: '/uz/' },
-  inspection: { ru: '/tehosmotr/', uz: '/uz/texnik-korik/' },
-  gas: { ru: '/opressovka-gbo/', uz: '/uz/gbo-opressovka/' },
-  contacts: { ru: '/kontakty/', uz: '/uz/kontaktlar/' },
-  privacy: { ru: '/privacy/', uz: '/uz/maxfiylik/' },
-  review: { ru: '/otzyv/', uz: '/uz/sharh/' },
-  thanks: { ru: '/spasibo/', uz: '/uz/rahmat/' },
+  // Узбекская версия основная (корень сайта), русская — в /ru/
+  home: { uz: '/', ru: '/ru/' },
+  inspection: { uz: '/texnik-korik/', ru: '/ru/tehosmotr/' },
+  gas: { uz: '/gbo-opressovka/', ru: '/ru/opressovka-gbo/' },
+  contacts: { uz: '/kontaktlar/', ru: '/ru/kontakty/' },
+  privacy: { uz: '/maxfiylik/', ru: '/ru/privacy/' },
+  review: { uz: '/sharh/', ru: '/ru/otzyv/' },
+  thanks: { uz: '/rahmat/', ru: '/ru/spasibo/' },
 };
 
 /** Страницы, которые попадают в sitemap и индексируются. */

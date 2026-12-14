@@ -7,12 +7,12 @@ const CHANNEL: Record<string, string> = {
   form: '📝 Форма на странице',
   telegram: '✈️ Пишет в Telegram @autocheck_lab',
 };
-const THANKS: Record<string, string> = { ru: '/spasibo/', uz: '/uz/rahmat/' };
+const THANKS: Record<string, string> = { ru: '/ru/spasibo/', uz: '/rahmat/' };
 const LINE = '━━━━━━━━━━━━━━';
 
 const PAGE_NAMES: Record<string, string> = {
-  '/': 'главная', '/tehosmotr/': 'техосмотр', '/opressovka-gbo/': 'опрессовка', '/kontakty/': 'контакты', '/privacy/': 'политика',
-  '/uz/': 'главная UZ', '/uz/texnik-korik/': 'техосмотр UZ', '/uz/gbo-opressovka/': 'опрессовка UZ', '/uz/kontaktlar/': 'контакты UZ',
+  '/': 'главная UZ', '/texnik-korik/': 'техосмотр UZ', '/gbo-opressovka/': 'опрессовка UZ', '/kontaktlar/': 'контакты UZ', '/maxfiylik/': 'политика UZ',
+  '/ru/': 'главная', '/ru/tehosmotr/': 'техосмотр', '/ru/opressovka-gbo/': 'опрессовка', '/ru/kontakty/': 'контакты', '/ru/privacy/': 'политика',
 };
 const ago = (sec: number) => (sec < 90 ? `${Math.max(1, sec)} сек` : sec < 5400 ? `${Math.round(sec / 60)} мин` : sec < 172800 ? `${Math.round(sec / 3600)} ч` : `${Math.round(sec / 86400)} дн.`);
 

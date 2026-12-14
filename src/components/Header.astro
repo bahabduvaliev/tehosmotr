@@ -24,8 +24,8 @@ const cur = (k: PageKey) => (pageKey === k ? 'page' : undefined);
     </nav>
     <OpenStatus lang={lang} place="header" />
     <div class="lang" role="group" aria-label={d.a11y.lang}>
-      <a href={lang === 'ru' ? selfHref : otherHref} hreflang="ru" lang="ru" aria-current={lang === 'ru' ? 'true' : undefined} data-track="lang_switch">RU</a>
       <a href={lang === 'uz' ? selfHref : otherHref} hreflang="uz" lang="uz" aria-current={lang === 'uz' ? 'true' : undefined} data-track="lang_switch">UZ</a>
+      <a href={lang === 'ru' ? selfHref : otherHref} hreflang="ru" lang="ru" aria-current={lang === 'ru' ? 'true' : undefined} data-track="lang_switch">RU</a>
     </div>
     <PhonePlate lang={lang} size="sm" place="header" />
   </div>

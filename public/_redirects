@@ -1,10 +1,31 @@
-# Старые адреса с Tilda. Не удалять: они остались в QR-кодах, Instagram и рекламе.
-/tehosmotr             /tehosmotr/        301
-/autocheck             /                  301
-/landing_ru            /                  301
-/landing_uz            /uz/               301
-/multilink/location    /kontakty/         301
-/tolkopositivnieotzivi /otzyv/            301
-/page21333631.html     /                  301
-/page40713020.html     /                  301
-/uz                    /uz/               301
+# Узбекская версия — корень сайта, русская — /ru/.
+# Не удалять: старые адреса остались в поиске Google, рекламе, QR-кодах и Instagram.
+
+# Русские страницы до переноса в /ru/
+/tehosmotr/            /ru/tehosmotr/       301
+/tehosmotr             /ru/tehosmotr/       301
+/opressovka-gbo/       /ru/opressovka-gbo/  301
+/opressovka-gbo        /ru/opressovka-gbo/  301
+/kontakty/             /ru/kontakty/        301
+/kontakty              /ru/kontakty/        301
+/privacy/              /ru/privacy/         301
+/privacy               /ru/privacy/         301
+/otzyv/                /ru/otzyv/           301
+/otzyv                 /ru/otzyv/           301
+/spasibo/              /ru/spasibo/         301
+/spasibo               /ru/spasibo/         301
+/ru                    /ru/                 301
+
+# Узбекские страницы, которые раньше были в /uz/
+/uz                    /                    301
+/uz/                   /                    301
+/uz/*                  /:splat              301
+
+# Старые адреса Tilda (на Tilda сайт был русским)
+/autocheck             /ru/                 301
+/landing_ru            /ru/                 301
+/landing_uz            /                    301
+/multilink/location    /ru/kontakty/        301
+/tolkopositivnieotzivi /ru/otzyv/           301
+/page21333631.html     /                    301
+/page40713020.html     /                    301

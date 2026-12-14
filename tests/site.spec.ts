@@ -4,8 +4,8 @@ import { leadMessage, journeyLines } from '../server/lead';
 import { normalizePhone } from '../server/shared';
 
 const PAGES = {
-  ru: ['/', '/tehosmotr/', '/opressovka-gbo/', '/kontakty/', '/privacy/'],
-  uz: ['/uz/', '/uz/texnik-korik/', '/uz/gbo-opressovka/', '/uz/kontaktlar/', '/uz/maxfiylik/'],
+  ru: ['/ru/', '/ru/tehosmotr/', '/ru/opressovka-gbo/', '/ru/kontakty/', '/ru/privacy/'],
+  uz: ['/', '/texnik-korik/', '/gbo-opressovka/', '/kontaktlar/', '/maxfiylik/'],
 };
 const ALL = [...PAGES.ru, ...PAGES.uz];
 const TEL = 'tel:+998950556555';
@@ -18,7 +18,7 @@ for (const path of ALL) {
   test(`страница ${path}: SEO-основа`, async ({ page }) => {
     const res = await page.goto(path);
     expect(res!.status()).toBe(200);
-    const lang = path.startsWith('/uz/') ? 'uz' : 'ru';
+    const lang = path.startsWith('/ru/') ? 'ru' : 'uz';
     await expect(page.locator('html')).toHaveAttribute('lang', lang);
     await expect(page.locator('h1')).toHaveCount(1);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://texnikorik.uz' + path);
@@ -41,7 +41,7 @@ for (const path of ALL) {
 
 test.describe('телефон 360×640', () => {
   test.use(mobile);
-  for (const path of ['/', '/tehosmotr/', '/opressovka-gbo/', '/uz/', '/uz/texnik-korik/', '/uz/gbo-opressovka/']) {
+  for (const path of ['/ru/', '/ru/tehosmotr/', '/ru/opressovka-gbo/', '/', '/texnik-korik/', '/gbo-opressovka/']) {
     test(`${path}: первый экран и ширина`, async ({ page }) => {
       await page.goto(path);
       for (const sel of ['h1', '.hero .plate', '[data-hero-cta] [data-callback]']) {
@@ -56,7 +56,7 @@ test.describe('телефон 360×640', () => {
 });
 
 test('техосмотр: карточка ведёт на отдельную страницу с документами и формой', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/ru/');
   await page.locator('[data-ticket="inspection"]').click();
   await expect(page).toHaveURL(/\/tehosmotr\/$/);
   await expect(page.locator('#docs-h')).toBeVisible();
@@ -67,7 +67,7 @@ test('техосмотр: карточка ведёт на отдельную с
 
 test('номер: на компьютере копируется и показывается подсказка; у ссылки понятное имя', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-  await page.goto('/');
+  await page.goto('/ru/');
   const plate = page.locator('.hero .plate');
   await expect(plate).toHaveAttribute('href', TEL);
   await expect(plate).toHaveAccessibleName(/Позвонить \+998\s*95\s*055 65 55/);
@@ -79,7 +79,7 @@ test('номер: на компьютере копируется и показы
 });
 
 test('счётчики Google и Яндекса стоят на каждой странице', async ({ request }) => {
-  for (const path of ['/', '/tehosmotr/', '/uz/', '/uz/gbo-opressovka/']) {
+  for (const path of ['/ru/', '/ru/tehosmotr/', '/', '/gbo-opressovka/']) {
     const html = await (await request.get(path)).text();
     expect(html).toContain('googletagmanager.com/gtag/js');
     expect(html).toContain('G-MTLDQ7ZVL1');
@@ -94,7 +94,7 @@ test('кнопка Telegram: окно с услугой, временем и т�
   let sent: any = null;
   await page.route('**/api/lead', async (route) => { sent = route.request().postDataJSON(); await route.fulfill({ json: { ok: true, id: 'TEST' } }); });
   await page.addInitScript(() => { (window as any).__opened = []; window.open = ((u: string) => { (window as any).__opened.push(u); return {} as Window; }) as typeof window.open; });
-  await page.goto('/opressovka-gbo/');
+  await page.goto('/ru/opressovka-gbo/');
   await page.evaluate(() => window.scrollTo(0, 700));
   const btn = page.locator('[data-bar] a[data-tg]');
   await expect(btn).toHaveAttribute('href', 'https://t.me/autocheck_lab');
@@ -122,11 +122,11 @@ test('кнопка Telegram: окно с услугой, временем и т�
 });
 
 test('страховка ведёт в Telegram @Botirkhon', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/ru/');
   const link = page.locator('[data-ticket="insurance"]');
   await expect(link).toHaveAttribute('href', /^https:\/\/t\.me\/Botirkhon\?text=/);
   await expect(link).toHaveAttribute('target', '_blank');
-  await page.goto('/uz/');
+  await page.goto('/');
   await expect(page.locator('[data-ticket="insurance"]')).toHaveAttribute('href', /^https:\/\/t\.me\/Botirkhon\?text=Assalomu/);
 });
 
@@ -162,7 +162,7 @@ test('форма звонка: сама не открывается, прове�
   expect(sent.service).toBe('gas_test');
   expect(sent.gclid).toBe('TESTCLICK');
   expect(sent.utm_term).toBe('опрессовка');
-  expect(sent.journey).toBe('/opressovka-gbo/');
+  expect(sent.journey).toBe('/ru/opressovka-gbo/');
   expect(sent.visits).toBe(1);
   expect(sent.first_src).toBe('google');
   expect((await events(page)).filter((e: string) => e === 'generate_lead')).toHaveLength(1);
@@ -170,7 +170,7 @@ test('форма звонка: сама не открывается, прове�
 
 test('форма звонка: при сбое показывает ошибку и телефон', async ({ page }) => {
   await page.route('**/api/lead', (route) => route.fulfill({ status: 502, json: { ok: false } }));
-  await page.goto('/tehosmotr/');
+  await page.goto('/ru/tehosmotr/');
   const form = page.locator('#callback-form form[data-lead]');
   await form.locator('input[name="phone"]').fill('901234567');
   await form.locator('button[type="submit"]').click();
@@ -185,7 +185,7 @@ test('жалоба или предложение: свёрнута, раскры
     sent = route.request().postDataJSON();
     await route.fulfill({ json: { ok: true } });
   });
-  await page.goto('/');
+  await page.goto('/ru/');
   const form = page.locator('#fb-form');
   await expect(form).toBeHidden();
   await page.locator('[data-fb-toggle]').click();
@@ -202,7 +202,7 @@ test('жалоба или предложение: свёрнута, раскры
 });
 
 test('маршруты и отзывы ведут в Яндекс и Google', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/ru/');
   const ya = page.locator('.rbtn[data-provider="yandex"]');
   const gg = page.locator('.rbtn[data-provider="google"]');
   await expect(ya).toHaveAttribute('href', /yandex\.uz\/maps\/\?rtext=~41\.334837%2C69\.31327/);
@@ -225,7 +225,7 @@ test('рейтинг Google и часы подставляются из /api/pla
   await page.route('**/api/place', (route) =>
     route.fulfill({ json: { rating: 4.8, count: 120, mapsUri: 'https://maps.google.com/?cid=1', reviews: [{ author: 'Азиз', text: 'Быстро и вежливо', rating: 5, when: 'неделю назад' }], hours: { regular: {}, days: {} } } }),
   );
-  await page.goto('/');
+  await page.goto('/ru/');
   await expect(page.locator('[data-g-rating]')).toHaveText('4,8');
   await expect(page.locator('[data-g-count]')).toHaveText('120 отзывов');
   await expect(page.locator('[data-g-quotes] blockquote')).toHaveCount(1);
@@ -247,7 +247,7 @@ test.describe('статус «открыто / закрыто» по време�
   for (const [name, iso, open, text] of cases) {
     test(name, async ({ page }) => {
       await page.clock.setFixedTime(new Date(iso));
-      await page.goto('/');
+      await page.goto('/ru/');
       const pill = page.locator('.hdr [data-status]');
       await expect(pill.locator('[data-status-text]')).toHaveText(text);
       expect(await pill.evaluate((el) => el.classList.contains('is-open'))).toBe(open);
@@ -258,7 +258,7 @@ test.describe('статус «открыто / закрыто» по време�
     await page.route('**/api/place', (route) =>
       route.fulfill({ json: { hours: { regular: { '1': [['09:00', '19:00']] }, days: { '2026-11-09': [['09:00', '15:00']] } } } }),
     );
-    await page.goto('/');
+    await page.goto('/ru/');
     await expect(page.locator('.hdr [data-status-text]')).toHaveText(/Открыто до 15:00/);
   });
 });
@@ -266,12 +266,12 @@ test.describe('статус «открыто / закрыто» по време�
 test('«Маршрут» в нижней панели работает на любой странице', async ({ browser }) => {
   const ctx = await browser.newContext(mobile);
   const page = await ctx.newPage();
-  await page.goto('/privacy/');
+  await page.goto('/ru/privacy/');
   await page.evaluate(() => window.scrollTo(0, 400));
   await page.locator('[data-bar] a[data-local="where"]').click();
   await expect(page).toHaveURL(/\/kontakty\/#where$/);
   await expect(page.locator('#where')).toBeVisible();
-  await page.goto('/tehosmotr/');
+  await page.goto('/ru/tehosmotr/');
   await page.evaluate(() => window.scrollTo(0, 600));
   await page.locator('[data-bar] a[data-local="where"]').click();
   await expect(page).toHaveURL(/\/tehosmotr\/$/);
@@ -281,15 +281,15 @@ test('«Маршрут» в нижней панели работает на лю
 
 test('вне рабочих часов форма не обещает перезвонить за 15 минут', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-11-09T17:00:00Z')); // пн 22:00 в Ташкенте
-  await page.goto('/');
+  await page.goto('/ru/');
   await page.locator('[data-hero-cta] [data-callback]').click();
   await expect(page.locator('#callback-t')).toHaveText('Перезвоним, как только откроемся');
 });
 
 test('старые адреса Tilda переадресуются', async ({ request }) => {
   const map: Record<string, string> = {
-    '/autocheck': '/', '/landing_uz': '/uz/', '/landing_ru': '/', '/multilink/location': '/kontakty/',
-    '/tolkopositivnieotzivi': '/otzyv/', '/tehosmotr': '/tehosmotr/',
+    '/autocheck': '/ru/', '/landing_uz': '/', '/landing_ru': '/ru/', '/multilink/location': '/ru/kontakty/',
+    '/tolkopositivnieotzivi': '/ru/otzyv/', '/tehosmotr': '/ru/tehosmotr/',
   };
   for (const [from, to] of Object.entries(map)) {
     const res = await request.get(from, { maxRedirects: 0 });
@@ -299,7 +299,7 @@ test('старые адреса Tilda переадресуются', async ({ re
 });
 
 test('служебные страницы закрыты от индексации, sitemap и robots на месте', async ({ page, request }) => {
-  for (const path of ['/otzyv/', '/spasibo/', '/uz/sharh/', '/uz/rahmat/']) {
+  for (const path of ['/ru/otzyv/', '/ru/spasibo/', '/sharh/', '/rahmat/']) {
     await page.goto(path);
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
   }
@@ -311,9 +311,9 @@ test('служебные страницы закрыты от индексаци
 
 test.describe('серверные функции', () => {
   test('заявка без JavaScript: форма → страница «спасибо»', async ({ request }) => {
-    const res = await request.post('/api/lead', { form: { phone: '90 123 45 67', service: 'inspection', lang: 'uz', page: '/uz/' }, maxRedirects: 0 });
+    const res = await request.post('/api/lead', { form: { phone: '90 123 45 67', service: 'inspection', lang: 'uz', page: '/' }, maxRedirects: 0 });
     expect(res.status()).toBe(303);
-    expect(res.headers().location).toBe('/uz/rahmat/');
+    expect(res.headers().location).toBe('/rahmat/');
   });
   test('неверный номер отклоняется, бот получает «принято» без отправки', async ({ request }) => {
     const bad = await request.post('/api/lead', { data: { phone: '123', service: 'inspection' } });
@@ -332,7 +332,7 @@ test.describe('серверные функции', () => {
     expect(normalizePhone('95 055 65 55')).toBe('+998950556555');
     expect(normalizePhone('+998 (95) 055-65-55')).toBe('+998950556555');
     expect(normalizePhone('12345')).toBeNull();
-    const msg = leadMessage({ service: 'gas_test', lang: 'uz', page: '/uz/', utm_source: 'google', utm_medium: 'cpc', utm_term: '<b>x</b>', gclid: 'abc' }, '+998901234567', 'A7K2', new Date('2026-11-09T06:42:00Z'));
+    const msg = leadMessage({ service: 'gas_test', lang: 'uz', page: '/', utm_source: 'google', utm_medium: 'cpc', utm_term: '<b>x</b>', gclid: 'abc' }, '+998901234567', 'A7K2', new Date('2026-11-09T06:42:00Z'));
     expect(msg).toContain('Новая заявка</b> · #A7K2');
     expect(msg).toContain('⛽ Опрессовка ГБО и СПГ');
     expect(msg).toContain('+998 90 123 45 67');
@@ -340,9 +340,9 @@ test.describe('серверные функции', () => {
     expect(msg).toContain('&lt;b&gt;x&lt;/b&gt;');
     expect(msg).toContain('09.11.2026 11:42 (Ташкент)');
     const now = Date.parse('2026-11-09T06:42:00Z');
-    expect(journeyLines({ journey: '/ > /tehosmotr/ > /kontakty/', session_sec: 240, visits: 3, first_ts: now - 2 * 86400_000, first_src: 'google' }, now))
+    expect(journeyLines({ journey: '/ru/ > /ru/tehosmotr/ > /ru/kontakty/', session_sec: 240, visits: 3, first_ts: now - 2 * 86400_000, first_src: 'google' }, now))
       .toEqual(['🧭 Путь: главная → техосмотр → контакты · 4 мин на сайте', '🔁 Визит: 3-й, впервые 2 дн. назад (пришёл из: google)']);
-    expect(journeyLines({ journey: '/uz/ > <script>', visits: 1 }, now)).toEqual(['🧭 Путь: главная UZ', '🆕 Визит: первый']);
+    expect(journeyLines({ journey: '/ > <script>', visits: 1 }, now)).toEqual(['🧭 Путь: главная UZ', '🆕 Визит: первый']);
     const place = normalizePlace({
       id: 'ChIJtest', rating: 4.8, userRatingCount: 120, googleMapsUri: 'https://maps.google.com/?cid=1',
       regularOpeningHours: { periods: [{ open: { day: 1, hour: 9, minute: 0 }, close: { day: 1, hour: 19, minute: 0 } }] },
