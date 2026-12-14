@@ -18,6 +18,12 @@ const routes: Record<string, { method: string; handle: (c: Ctx) => Response | Pr
 export default {
   async fetch(request: Request, env: WorkerEnv, ctx: ExecCtx): Promise<Response> {
     const url = new URL(request.url);
+    // www.texnikorik.uz и http:// ведут на один адрес: https://texnikorik.uz (для поиска это одна страница, а не две)
+    if (url.hostname === 'www.texnikorik.uz' || (url.protocol === 'http:' && url.hostname === 'texnikorik.uz')) {
+      url.hostname = 'texnikorik.uz';
+      url.protocol = 'https:';
+      return Response.redirect(url.toString(), 301);
+    }
     const route = routes[url.pathname.replace(/\/$/, '')];
     if (route) {
       if (request.method !== route.method) return new Response('Method Not Allowed', { status: 405, headers: { Allow: route.method } });
