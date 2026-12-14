@@ -428,6 +428,8 @@ function setupLazyFrames() {
   if (!frames.length) return;
   const load = (f: HTMLIFrameElement) => {
     if (!f.dataset.src) return;
+    // Показываем карту только когда она загрузилась; до этого видна подложка с адресом и кнопкой
+    f.addEventListener('load', () => f.classList.add('is-loaded'), { once: true });
     f.src = f.dataset.src;
     delete f.dataset.src;
   };

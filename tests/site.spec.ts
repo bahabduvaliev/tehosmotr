@@ -179,6 +179,8 @@ test('маршруты и отзывы ведут в Яндекс и Google', as
   await page.locator('#where').scrollIntoViewIfNeeded();
   await page.mouse.wheel(0, 50);
   await expect(page.locator('.map > iframe')).toHaveAttribute('src', /yandex\.uz\/map-widget\/v1\/.*oid=172968760916/);
+  // Пока карта не загрузилась, видна подложка с адресом и кнопкой «Открыть карту»
+  await expect(page.locator('.map-fallback a')).toHaveAttribute('href', 'https://yandex.uz/maps/org/172968760916/');
   await expect(page.locator('.rev-wr[data-provider="yandex"]')).toHaveAttribute('href', /172968760916\/reviews\/\?add-review=true/);
   await expect(page.locator('.rev-wr[data-provider="google"]')).toHaveAttribute('href', /google/);
   await page.locator('.foot').scrollIntoViewIfNeeded();

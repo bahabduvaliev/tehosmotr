@@ -78,6 +78,7 @@ export const mapLinks = {
   googleRoute:
     `https://www.google.com/maps/dir/?api=1&destination=${business.geo.lat}%2C${business.geo.lng}&travelmode=driving` +
     (business.google.placeId ? `&destination_place_id=${business.google.placeId}` : ''),
+  yandexOrg: `https://yandex.uz/maps/org/${business.yandex.orgId}/`,
   yandexReviews: `https://yandex.uz/maps/org/${business.yandex.orgId}/reviews/`,
   yandexWriteReview: `https://yandex.uz/maps/org/${business.yandex.orgId}/reviews/?add-review=true`,
   yandexBadge: `https://yandex.ru/sprav/widget/rating-badge/${business.yandex.orgId}?type=rating`,

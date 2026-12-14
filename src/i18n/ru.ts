@@ -76,6 +76,7 @@ export const ru = {
   where: {
     title: 'Где мы',
     mapTitle: 'Autocheck Lab на Яндекс Картах',
+    mapOpen: 'Открыть карту',
     yandex: 'Яндекс Карты',
     google: 'Google Maps',
     build: 'Построить маршрут',

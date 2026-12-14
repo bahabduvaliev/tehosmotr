@@ -9,6 +9,13 @@ const d = t(lang);
 <section class="sec" id="where" aria-labelledby="where-h">
   <div class="wrap where">
     <div class="map">
+      <!-- Видно, пока карта Яндекса не загрузилась или если она заблокирована у посетителя -->
+      <div class="map-fallback">
+        <span class="map-pin" aria-hidden="true"><svg class="ico"><use href="#i-pin"/></svg></span>
+        <b>{d.address.full}</b>
+        <span>{d.address.landmark}</span>
+        <a class="btn btn-k" href={mapLinks.yandexOrg} target="_blank" rel="noopener" data-track="route_click" data-provider="yandex" data-place="map">{d.where.mapOpen}</a>
+      </div>
       <iframe data-src={mapLinks.yandexEmbed(lang)} title={d.where.mapTitle} allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>
       <noscript><iframe src={mapLinks.yandexEmbed(lang)} title={d.where.mapTitle}></iframe></noscript>
     </div>

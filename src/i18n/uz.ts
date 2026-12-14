@@ -78,6 +78,7 @@ export const uz: Dict = {
   where: {
     title: 'Manzilimiz',
     mapTitle: 'Autocheck Lab Yandex Xaritalarda',
+    mapOpen: 'Xaritani ochish',
     yandex: 'Yandex Xaritalar',
     google: 'Google Maps',
     build: 'Marshrut tuzish',
