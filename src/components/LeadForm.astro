@@ -1,6 +1,7 @@
 ---
 import { business } from '../data/business';
 import { t, type Lang } from '../i18n';
+import { serviceEmoji } from '../data/emoji';
 interface Props { lang: Lang; id: string; service?: 'inspection' | 'gas_test' | 'insurance'; inDialog?: boolean }
 const { lang, id, service = 'inspection', inDialog = false } = Astro.props;
 const d = t(lang);
@@ -25,7 +26,7 @@ const chips = Object.entries(d.lead.chips) as [string, string][];
       {chips.map(([value, label]) => (
         <label class="chip">
           <input type="radio" name="service" value={value} checked={value === service} />
-          <span>{label}</span>
+          <span><i class="chip-emoji" aria-hidden="true">{serviceEmoji[value]}</i>{label}</span>
         </label>
       ))}
     </fieldset>

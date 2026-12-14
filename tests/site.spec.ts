@@ -88,6 +88,39 @@ test('счётчики Google и Яндекса стоят на каждой с�
   }
 });
 
+test('кнопка Telegram: окно с услугой, временем и телефоном → @autocheck_lab с готовым текстом', async ({ browser }) => {
+  const ctx = await browser.newContext(mobile);
+  const page = await ctx.newPage();
+  let sent: any = null;
+  await page.route('**/api/lead', async (route) => { sent = route.request().postDataJSON(); await route.fulfill({ json: { ok: true, id: 'TEST' } }); });
+  await page.addInitScript(() => { (window as any).__opened = []; window.open = ((u: string) => { (window as any).__opened.push(u); return {} as Window; }) as typeof window.open; });
+  await page.goto('/opressovka-gbo/');
+  await page.evaluate(() => window.scrollTo(0, 700));
+  const btn = page.locator('[data-bar] a[data-tg]');
+  await expect(btn).toHaveAttribute('href', 'https://t.me/autocheck_lab');
+  await btn.click();
+  const dlg = page.locator('#tgdlg');
+  await expect(dlg).toBeVisible();
+  await expect(dlg.locator('input[name="service"][value="gas_test"]')).toBeChecked();
+  await dlg.locator('button[type="submit"]').click();
+  await expect(dlg.locator('[data-tg-msg]')).toBeVisible();
+  await dlg.locator('input[name="when"][value="tomorrow"]').check({ force: true });
+  await dlg.locator('input[name="phone"]').fill('901234567');
+  await dlg.locator('button[type="submit"]').click();
+  await expect(dlg.locator('[data-tg-ok]')).toBeVisible();
+  const opened: string[] = await page.evaluate(() => (window as any).__opened);
+  expect(opened).toHaveLength(1);
+  const url = new URL(opened[0]!);
+  expect(url.origin + url.pathname).toBe('https://t.me/autocheck_lab');
+  const text = url.searchParams.get('text')!;
+  expect(text).toContain('Опрессовка');
+  expect(text).toContain('Завтра');
+  expect(text).toContain('+998 90 123 45 67');
+  await expect.poll(() => sent?.channel).toBe('telegram');
+  expect(sent.when).toBe('tomorrow');
+  await ctx.close();
+});
+
 test('страховка ведёт в Telegram @Botirkhon', async ({ page }) => {
   await page.goto('/');
   const link = page.locator('[data-ticket="insurance"]');
@@ -300,15 +333,16 @@ test.describe('серверные функции', () => {
     expect(normalizePhone('+998 (95) 055-65-55')).toBe('+998950556555');
     expect(normalizePhone('12345')).toBeNull();
     const msg = leadMessage({ service: 'gas_test', lang: 'uz', page: '/uz/', utm_source: 'google', utm_medium: 'cpc', utm_term: '<b>x</b>', gclid: 'abc' }, '+998901234567', 'A7K2', new Date('2026-11-09T06:42:00Z'));
-    expect(msg).toContain('Заявка #A7K2 · Опрессовка ГБО и СПГ');
+    expect(msg).toContain('Новая заявка</b> · #A7K2');
+    expect(msg).toContain('⛽ Опрессовка ГБО и СПГ');
     expect(msg).toContain('+998 90 123 45 67');
     expect(msg).toContain('google / cpc');
     expect(msg).toContain('&lt;b&gt;x&lt;/b&gt;');
     expect(msg).toContain('09.11.2026 11:42 (Ташкент)');
     const now = Date.parse('2026-11-09T06:42:00Z');
     expect(journeyLines({ journey: '/ > /tehosmotr/ > /kontakty/', session_sec: 240, visits: 3, first_ts: now - 2 * 86400_000, first_src: 'google' }, now))
-      .toEqual(['Путь: главная → техосмотр → контакты · 4 мин на сайте', 'Визит: 3-й, впервые 2 дн. назад (пришёл из: google)']);
-    expect(journeyLines({ journey: '/uz/ > <script>', visits: 1 }, now)).toEqual(['Путь: главная UZ', 'Визит: первый']);
+      .toEqual(['🧭 Путь: главная → техосмотр → контакты · 4 мин на сайте', '🔁 Визит: 3-й, впервые 2 дн. назад (пришёл из: google)']);
+    expect(journeyLines({ journey: '/uz/ > <script>', visits: 1 }, now)).toEqual(['🧭 Путь: главная UZ', '🆕 Визит: первый']);
     const place = normalizePlace({
       id: 'ChIJtest', rating: 4.8, userRatingCount: 120, googleMapsUri: 'https://maps.google.com/?cid=1',
       regularOpeningHours: { periods: [{ open: { day: 1, hour: 9, minute: 0 }, close: { day: 1, hour: 19, minute: 0 } }] },

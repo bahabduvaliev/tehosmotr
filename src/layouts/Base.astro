@@ -12,6 +12,7 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import StickyBar from '../components/StickyBar.astro';
 import CallbackDialog from '../components/CallbackDialog.astro';
+import TelegramDialog from '../components/TelegramDialog.astro';
 
 interface Props {
   lang: Lang;
@@ -76,6 +77,7 @@ const config = {
   ads: { id: b.analytics.googleAds, labels: b.analytics.adsLabels },
   ym: b.analytics.ym,
   leadTitle: { open: d.lead.title, closed: d.lead.titleClosed },
+  tg: { user: b.telegramUser, hello: d.tg.msgHello, service: d.tg.msgService, when: d.tg.msgWhen, phone: d.tg.msgPhone },
   phone: { e164: b.phoneE164, display: b.phoneDisplay, copied: d.cta.copied },
   googleWriteBase: 'https://search.google.com/local/writereview?placeid=',
 };
@@ -144,6 +146,7 @@ const gtagIds = [b.analytics.ga4, b.analytics.googleAds].filter(Boolean);
     <Footer lang={lang} />
     <StickyBar lang={lang} />
     <CallbackDialog lang={lang} />
+    <TelegramDialog lang={lang} />
     <script type="application/json" id="app-config" set:html={JSON.stringify(config)} />
     <script>
       import '../scripts/app.ts';

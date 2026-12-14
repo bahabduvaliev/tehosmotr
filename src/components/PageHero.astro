@@ -21,7 +21,7 @@ const d = t(lang);
       {actions && (
         <div class="hero-cta" data-hero-cta>
           <a class="btn btn-k" href={`${routes.contacts[lang]}#callback-form`} data-callback data-service={service} data-place="hero">{d.cta.callback}</a>
-          <a class="btn btn-o hero-tg" href={business.telegramPublic} target="_blank" rel="noopener" data-place="hero"><svg class="ico" aria-hidden="true"><use href="#i-tg"/></svg>Telegram</a>
+          <a class="btn btn-o hero-tg" href={business.telegramPublic} target="_blank" rel="noopener" data-tg data-service={service} data-place="hero"><svg class="ico" aria-hidden="true"><use href="#i-tg"/></svg>Telegram</a>
         </div>
       )}
     </div>

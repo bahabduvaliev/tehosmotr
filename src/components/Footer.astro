@@ -56,8 +56,8 @@ const tgInsurance = `${business.telegramInsurance}?text=${encodeURIComponent(d.s
           <div class="hp" aria-hidden="true"><label>Company <input type="text" name="company" tabindex="-1" autocomplete="off" /></label></div>
           <fieldset class="chips chips-dark">
             <legend class="vh">{d.feedback.title}</legend>
-            <label class="chip"><input type="radio" name="type" value="complaint" /><span>{d.feedback.complaint}</span></label>
-            <label class="chip"><input type="radio" name="type" value="suggestion" /><span>{d.feedback.suggestion}</span></label>
+            <label class="chip"><input type="radio" name="type" value="complaint" /><span><i class="chip-emoji" aria-hidden="true">⚠️</i>{d.feedback.complaint}</span></label>
+            <label class="chip"><input type="radio" name="type" value="suggestion" /><span><i class="chip-emoji" aria-hidden="true">💡</i>{d.feedback.suggestion}</span></label>
           </fieldset>
           <textarea id="fb-text" name="text" maxlength="1000" placeholder={d.feedback.textPh} aria-label={d.feedback.textLabel} required></textarea>
           <input id="fb-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder={d.feedback.phonePh} aria-label={d.feedback.phonePh} />
@@ -73,7 +73,7 @@ const tgInsurance = `${business.telegramInsurance}?text=${encodeURIComponent(d.s
       <span>{d.address.full}</span>
       <span>{d.status.hours}</span>
       <div class="socials">
-        <a href={business.telegramPublic} target="_blank" rel="noopener" aria-label="Telegram" data-place="footer"><svg class="ico" aria-hidden="true"><use href="#i-tg"/></svg></a>
+        <a href={business.telegramPublic} target="_blank" rel="noopener" aria-label="Telegram" data-tg data-place="footer"><svg class="ico" aria-hidden="true"><use href="#i-tg"/></svg></a>
         <a href={business.instagram} target="_blank" rel="noopener" aria-label="Instagram"><svg class="ico" aria-hidden="true"><use href="#i-ig"/></svg></a>
         <a href={business.facebook} target="_blank" rel="noopener" aria-label="Facebook"><svg class="ico" aria-hidden="true"><use href="#i-fb"/></svg></a>
       </div>

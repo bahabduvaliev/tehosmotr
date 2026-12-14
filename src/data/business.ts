@@ -12,7 +12,8 @@ export const business = {
   phoneDisplay: '+998 95 055 65 55',
   phonePlate: { region: '95', number: '055 65 55' },
 
-  telegramPublic: 'https://t.me/texosmotr_ads_admin', // CONFIRM: общий аккаунт для вопросов
+  telegramPublic: 'https://t.me/autocheck_lab', // общий Telegram для клиентов
+  telegramUser: 'autocheck_lab',
   telegramInsurance: 'https://t.me/Botirkhon', // страховка оформляется здесь
   instagram: 'https://www.instagram.com/autocheck.lab/',
   facebook: 'https://www.facebook.com/profile.php?id=100090958953589',

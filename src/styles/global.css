@@ -261,6 +261,17 @@ a.ticket:active { transform: none; box-shadow: none; }
   @keyframes sheet { from { transform: translateY(24px); opacity: 0; } }
 }
 
+.chip-emoji { font-style: normal; margin-right: 6px; font-size: 15px; line-height: 1; }
+/* ---------- Окно «Написать в Telegram» ---------- */
+.tg-head { display: flex; gap: 12px; align-items: flex-start; }
+.tg-badge { flex: none; width: 44px; height: 44px; border-radius: 50%; background: #229ed9; color: #fff; display: grid; place-items: center; font-size: 22px; margin-top: 4px; }
+.tg-sub { margin-top: 4px; font-size: 14px; line-height: 1.4; color: var(--muted); }
+.tg-group { display: grid; gap: 8px; }
+.tg-group legend { padding: 0; margin-bottom: 8px; font: 600 11px/1.2 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.btn-tg { background: #229ed9; border-color: #229ed9; color: #fff; }
+.btn-tg .ico { font-size: 20px; }
+.tg-form .ok-mark { background: #229ed9; border-color: #229ed9; color: #fff; }
+
 /* ---------- Подвал ---------- */
 .foot { background: var(--ink); color: var(--foot-text); padding: 28px 0 22px; font-size: 15px; }
 .foot-grid { display: grid; gap: 26px; }

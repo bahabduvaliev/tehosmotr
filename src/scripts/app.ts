@@ -16,6 +16,7 @@ interface Config {
   ym: number;
   phone: { e164: string; display: string; copied: string };
   leadTitle: { open: string; closed: string };
+  tg: { user: string; hello: string; service: string; when: string; phone: string };
   googleWriteBase: string;
 }
 interface PlaceData {
@@ -114,6 +115,7 @@ function adsConversion(label: string, phone?: string) {
 document.addEventListener('click', (e) => {
   const el = (e.target as Element).closest<HTMLElement>('a, button');
   if (!el) return;
+  if (el.hasAttribute('data-tg')) return; // кнопки Telegram открывают своё окно, событие считается там
   const href = el.getAttribute('href') ?? '';
   const place = el.dataset.place;
   if (href.startsWith('tel:')) {
@@ -276,7 +278,7 @@ function setupLeadForm(form: HTMLFormElement) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({
-          phone, service, lang: cfg.lang, page: location.pathname,
+          phone, service, channel: form.dataset.place === 'dialog' ? 'callback' : 'form', lang: cfg.lang, page: location.pathname,
           ts_start: Number(started.value), company: fd.get('company') ?? '',
           referrer: document.referrer.slice(0, 300), ...getAttribution(), ...getJourney(),
         }),
@@ -456,6 +458,86 @@ function setupLazyFrames() {
   events.forEach((ev) => window.addEventListener(ev, arm, { passive: true, once: true }));
 }
 
+/* ---------- Окно «Написать в Telegram»: услуга, время, телефон → готовое сообщение ---------- */
+const SERVICE_EMOJI: Record<string, string> = { inspection: '🚗', gas_test: '⛽', insurance: '🛡️', other: '💬' };
+const WHEN_EMOJI: Record<string, string> = { asap: '⏱️', today: '📅', tomorrow: '🗓️', later: '🕒' };
+function setupTelegram() {
+  const dlg = $<HTMLDialogElement>('#tgdlg');
+  if (!dlg || typeof dlg.showModal !== 'function') return;
+  const form = $<HTMLFormElement>('form', dlg)!;
+  const input = $<HTMLInputElement>('input[name="phone"]', form)!;
+  const field = input.closest('.phone-field')!;
+  const msg = $('[data-tg-msg]', form)!;
+  const fields = $('[data-tg-fields]', form)!;
+  const done = $('[data-tg-ok]', form)!;
+  const fallback = $<HTMLAnchorElement>('[data-tg-fallback]', form)!;
+  let started = Date.now();
+  const open = (place: string, service?: string) => {
+    if (dlg.open) return;
+    fields.hidden = false; done.hidden = true; msg.hidden = true; field.classList.remove('is-invalid');
+    const want = service && service !== 'undefined' ? service : cfg.service;
+    const radio = $<HTMLInputElement>(`input[name="service"][value="${want}"]`, form);
+    if (radio) radio.checked = true;
+    started = Date.now();
+    dlg.showModal();
+    track('telegram_open', { place });
+  };
+  document.addEventListener('click', (e) => {
+    const tr = (e.target as Element).closest<HTMLElement>('[data-tg]');
+    if (!tr) return;
+    e.preventDefault();
+    open(tr.dataset.place ?? 'button', tr.dataset.service);
+  });
+  dlg.addEventListener('click', (e) => {
+    if (e.target === dlg || (e.target as Element).closest('[data-close]')) dlg.close();
+  });
+  input.addEventListener('input', () => {
+    input.value = formatPhone(phoneDigits(input.value));
+    field.classList.remove('is-invalid');
+    msg.hidden = true;
+  });
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const digits = phoneDigits(input.value);
+    if (digits.length !== 9) {
+      field.classList.add('is-invalid');
+      msg.textContent = form.dataset.errPhone!;
+      msg.hidden = false;
+      input.focus();
+      return;
+    }
+    const service = $<HTMLInputElement>('input[name="service"]:checked', form);
+    const when = $<HTMLInputElement>('input[name="when"]:checked', form);
+    const sKey = service?.value ?? 'other', wKey = when?.value ?? 'asap';
+    const phone = `+998${digits}`;
+    const text = [
+      `👋 ${cfg.tg.hello}`,
+      `${SERVICE_EMOJI[sKey] ?? '💬'} ${cfg.tg.service}: ${service?.dataset.label ?? ''}`,
+      `${WHEN_EMOJI[wKey] ?? '🕒'} ${cfg.tg.when}: ${when?.dataset.label ?? ''}`,
+      `📞 ${cfg.tg.phone}: +998 ${formatPhone(digits)}`,
+    ].join('\n');
+    const url = `https://t.me/${cfg.tg.user}?text=${encodeURIComponent(text)}`;
+    fallback.href = url;
+    // Telegram открываем сразу, в том же нажатии, иначе браузер может заблокировать окно
+    const win = window.open(url, '_blank', 'noopener');
+    if (!win) location.href = url;
+    fields.hidden = true; done.hidden = false;
+    acted = true;
+    track('telegram_click', { place: 'dialog', service: sKey, when: wKey });
+    track('generate_lead', { service: sKey, method: 'telegram' });
+    adsConversion(cfg.ads.labels.lead, phone);
+    // Дублируем заявку в группу менеджеров: даже если клиент не нажмёт «Отправить» в Telegram, номер не потеряется
+    fetch('/api/lead', {
+      method: 'POST', keepalive: true,
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({
+        phone, service: sKey, when: wKey, channel: 'telegram', lang: cfg.lang, page: location.pathname,
+        ts_start: started, referrer: document.referrer.slice(0, 300), ...getAttribution(), ...getJourney(),
+      }),
+    }).catch(() => { /* сообщение в Telegram всё равно открыто */ });
+  });
+}
+
 captureAttribution();
 trackJourney();
 setupLazyFrames();
@@ -464,6 +546,7 @@ setInterval(renderStatus, 60_000);
 $$<HTMLFormElement>('form[data-lead]').forEach(setupLeadForm);
 $$('[data-fb]').forEach(setupFeedback);
 setupDialog();
+setupTelegram();
 setupBar();
 if ('requestIdleCallback' in window) requestIdleCallback(() => void loadPlace(), { timeout: 2500 });
 else setTimeout(() => void loadPlace(), 800);

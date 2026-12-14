@@ -1,6 +1,7 @@
 import { clean, esc, json, looksLikeBot, normalizePhone, prettyPhone, rateLimited, readBody, sendTelegram, tashkentTime, type Ctx } from './shared';
 
 const KIND: Record<string, string> = { complaint: '⚠️ <b>Жалоба</b>', suggestion: '💡 <b>Предложение</b>', message: '💬 <b>Сообщение</b>' };
+const LINE = '━━━━━━━━━━━━━━';
 
 export function feedbackMessage(d: Record<string, unknown>, now = new Date()) {
   const kind = KIND[clean(d.type, 20)] ?? KIND.message;
@@ -9,9 +10,12 @@ export function feedbackMessage(d: Record<string, unknown>, now = new Date()) {
   const lang = clean(d.lang, 2) === 'uz' ? 'UZ' : 'RU';
   return [
     `${kind} · с сайта`,
-    `«${esc(clean(d.text, 1000))}»`,
-    `Телефон для ответа: ${phone ? prettyPhone(phone) : rawPhone ? esc(rawPhone) : 'не указан'}`,
-    `Страница: ${esc(clean(d.page, 120) || '/')} · ${lang} · ${tashkentTime(now)}`,
+    LINE,
+    `📝 «${esc(clean(d.text, 1000))}»`,
+    LINE,
+    `📞 Ответить: ${phone ? `<b>${prettyPhone(phone)}</b>` : rawPhone ? esc(rawPhone) : 'номер не оставили'}`,
+    `🌐 Страница: ${esc(clean(d.page, 120) || '/')} · ${lang === 'UZ' ? '🇺🇿 UZ' : '🇷🇺 RU'}`,
+    `⏰ ${tashkentTime(now)} (Ташкент)`,
   ].join('\n');
 }
 

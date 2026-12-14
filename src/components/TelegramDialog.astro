@@ -1,0 +1,63 @@
+---
+import { business } from '../data/business';
+import { serviceEmoji, whenEmoji } from '../data/emoji';
+import { t, type Lang } from '../i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const d = t(lang);
+const services = { ...d.lead.chips, other: d.lead.other } as Record<string, string>;
+const whens = d.tg.when as Record<string, string>;
+---
+<dialog class="dlg" id="tgdlg" aria-labelledby="tgdlg-t">
+  <div class="dlg-box">
+    <span class="dlg-handle" aria-hidden="true"></span>
+    <div class="dlg-top">
+      <div class="tg-head">
+        <span class="tg-badge" aria-hidden="true"><svg class="ico"><use href="#i-tg"/></svg></span>
+        <div>
+          <h2 id="tgdlg-t">{d.tg.title}</h2>
+          <p class="tg-sub">{d.tg.sub}</p>
+        </div>
+      </div>
+      <button class="dlg-x" type="button" data-close aria-label={d.a11y.close}><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <form class="lead tg-form" novalidate data-tg-form data-err-phone={d.lead.errPhone}>
+      <div class="lead-fields" data-tg-fields>
+        <fieldset class="tg-group">
+          <legend>{d.tg.serviceLabel}</legend>
+          <div class="chips">
+            {Object.entries(services).map(([value, label]) => (
+              <label class="chip">
+                <input type="radio" name="service" value={value} checked={value === 'inspection'} data-label={label} />
+                <span><i class="chip-emoji" aria-hidden="true">{serviceEmoji[value]}</i>{label}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <fieldset class="tg-group">
+          <legend>{d.tg.whenLabel}</legend>
+          <div class="chips">
+            {Object.entries(whens).map(([value, label]) => (
+              <label class="chip">
+                <input type="radio" name="when" value={value} checked={value === 'asap'} data-label={label} />
+                <span><i class="chip-emoji" aria-hidden="true">{whenEmoji[value]}</i>{label}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <label class="phone-field" for="tg-phone">
+          <span class="vh">{d.tg.phoneLabel}</span>
+          <span class="phone-prefix" aria-hidden="true">+998</span>
+          <input id="tg-phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="__ ___ __ __" maxlength="24" required aria-describedby="tg-msg" />
+        </label>
+        <button class="btn btn-tg" type="submit"><svg class="ico" aria-hidden="true"><use href="#i-tg"/></svg>{d.tg.submit}</button>
+        <p class="form-msg" id="tg-msg" role="alert" data-tg-msg hidden></p>
+      </div>
+      <div class="lead-ok" data-tg-ok hidden tabindex="-1">
+        <span class="ok-mark" aria-hidden="true"><svg class="ico"><use href="#i-tg"/></svg></span>
+        <b>{d.tg.opened}</b>
+        <a class="btn btn-o" href={business.telegramPublic} target="_blank" rel="noopener" data-tg-fallback>{d.tg.fallback}</a>
+      </div>
+    </form>
+  </div>
+</dialog>
